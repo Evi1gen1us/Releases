@@ -6,21 +6,20 @@ p.s{color:#777;font-size:14px}</style></head>
 <a class="b" id="open" href="#">Открыть в Notea · Open in Notea</a>
 <p class="s" id="note">Нужна Notea 1.0 или новее · Needs Notea 1.0+</p>
 <script>
-// The invitation is after "#": it never reaches any server. A phone opens Notea with it; a computer
-// has no link to open, so the code is copied and Notea for Windows offers to join by itself.
+// The invitation is after "#": it never reaches any server.
 var i=location.hash.slice(1),b=document.getElementById('open'),n=document.getElementById('note');
 if(/Android/i.test(navigator.userAgent)){
   // intent:// opens Notea from Chrome and from the browsers inside messengers, where notea:// is often blocked.
   b.href='intent://join?'+i+'#Intent;scheme=notea;end';
   if(i)location.href=b.href;
 }else{
+  // A computer: Notea for Windows takes notea:// links. The code is copied too, in case it does not open:
+  // Notea on the PC sees it on the clipboard and offers «Присоединиться».
   var code;try{code=decodeURIComponent(i)}catch(e){code=i}
-  b.textContent='Скопировать код · Copy the code';
-  b.onclick=function(e){
-    e.preventDefault();
-    var done=function(){b.textContent='Код скопирован · Copied';n.textContent='Откройте Notea на компьютере · Open Notea on the computer'};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done,function(){prompt('',code)});
-    else prompt('',code);
+  b.href='notea://join?'+i;
+  b.onclick=function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).catch(function(){});
+    n.textContent='Не открылось? Код скопирован: откройте Notea · Didn’t open? The code is copied: open Notea';
   };
 }
 </script>
